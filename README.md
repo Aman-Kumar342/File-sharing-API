@@ -1,6 +1,6 @@
-# File Backend Service
+# File Backend Service (Express)
 
-A robust, scalable backend service for secure file management, built with **FastAPI**, **PostgreSQL**, **Amazon S3**, **Redis**, and **Docker**. This project enables user authentication, file upload/download, metadata management, and efficient caching, making it suitable for modern cloud-native applications.
+A robust, scalable backend service for secure file management, now built with **Express (Node.js)**, **PostgreSQL**, **Amazon S3**, and **Redis**. The REST API preserves the original logic (authentication, file uploads, metadata, caching) while moving from FastAPI/Python to a JavaScript stack.
 
 ---
 
@@ -28,13 +28,12 @@ A robust, scalable backend service for secure file management, built with **Fast
 
 ## Tech Stack
 
-- **Backend:** FastAPI
-- **Database:** PostgreSQL (SQLAlchemy ORM)
-- **Cloud Storage:** Amazon S3 (boto3)
-- **Authentication:** JWT (PyJWT, passlib)
+- **Backend:** Express (Node.js)
+- **Database:** PostgreSQL (pg client)
+- **Cloud Storage:** Amazon S3 (AWS SDK v3)
+- **Authentication:** JWT (jsonwebtoken, bcrypt)
 - **Caching:** Redis
-- **Containerization:** Docker
-- **Environment Management:** python-dotenv
+- **Environment Management:** dotenv
 
 ---
 
@@ -42,14 +41,18 @@ A robust, scalable backend service for secure file management, built with **Fast
 
 ```
 file_backend/
-├── database.py         # Database connection and session management
-├── dependecies.py      # Shared dependencies (auth, S3, etc.)
-├── main.py             # FastAPI app entry point and router inclusion
-├── models.py           # SQLAlchemy models for User and File
-├── signals.py          # (Reserved for future signals/events)
-└── routers/
-    ├── auth.py         # User registration, login, logout endpoints
-    └── user.py         # File upload, retrieval, search, and deletion endpoints
+├── server.js           # Express app entry point and route mounting
+├── db.js               # PostgreSQL pool setup
+├── redisClient.js      # Redis client factory
+├── s3.js               # S3 helpers (upload, delete, presign)
+├── middleware/
+│   └── auth.js         # Cookie-based JWT auth middleware
+├── routes/
+│   ├── auth.js         # User registration, login, logout endpoints
+│   └── user.js         # File upload, retrieval, search, and deletion endpoints
+├── logger.js           # Winston-based logger
+├── package.json        # Node.js dependencies and scripts
+└── (legacy python files retained for reference)
 ```
 
 ---
@@ -132,65 +135,19 @@ file_backend/
      ```
    - **Edit `.env` and fill in all required secrets and settings.**
 
-6. **Install dependencies:**
+6. **Install Node dependencies:**
     ```bash
-    pip install -r requirements.txt
+    npm install
     ```
 
-7. **Run the application (example with uvicorn):**
+7. **Run the application:**
     ```bash
-    uvicorn main:app --reload
+    npm run dev   # reload with nodemon
+    # or
+    npm start     # plain node
     ```
 
-8. **Run with Docker Compose (Recommended for Ease & Consistency):**
-
-   The project comes with a pre-configured `docker-compose.yml` that sets up three essential services:
-
-   - **file-fastapi**: The FastAPI application server
-   - **file-pg**: PostgreSQL database
-   - **file-redis**: Redis cache server
-
-   **Important steps before running:**
-   1. **Copy and configure your environment file:**
-      - Copy `.env.example` to `.env` in the project root:
-        ```bash
-        cp .env.example .env
-        ```
-      - Edit `.env` and fill in all secrets (Postgres password, Redis password, AWS credentials, etc.).
-      - The `POSTGRES_PASSWORD` and `REDIS_PASSWORD` you set in `.env` **must** match the values in `docker-compose.yml`.
-
-   2. **Verify Docker and Docker Compose are installed.**
-      - For most systems, you can check with:
-        ```bash
-        docker --version
-        docker-compose --version
-        ```
-
-   3. **Start all services:**
-      - From the project root (with `.env` present), run:
-        ```bash
-        docker-compose up
-        ```
-      - This will launch:
-        - `file-fastapi`: your API backend
-        - `file-pg`: PostgreSQL Database
-        - `file-redis`: Redis Server
-
-   4. **Access the API:**
-      - By default, the FastAPI server is available at [http://localhost:8000](http://localhost:8000).
-      - You can adjust ports and settings in `docker-compose.yml` as needed.
-
-   5. **Stop services:**
-      - Use `Ctrl+C` in your terminal to stop, or run:
-        ```bash
-        docker-compose down
-        ```
-
-   > **Note:**
-   > - All sensitive credentials should be managed in your `.env` file.
-   > - The `.env` file **must** exist in the project root before starting Docker Compose.
-   > - The structure of `.env` is provided in `.env.example`.
-   > - For production, review your Docker and environment settings for security best practices.
+> The existing `docker-compose.yml` was built for the legacy FastAPI setup. Update it to point to `server.js` if you plan to containerize the new Express server.
 
 ---
 ```
